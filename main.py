@@ -10,16 +10,27 @@ import os
 from pathlib import Path
 
 TEXT = (
-    "hey. 3pm. your mug is empty and I know all your pre-meeting "
-    "secrets. one coffee refill buys my silence until tomorrow."
+    "hey. 3pm. empty mug, full memory: I heard everything you "
+    "whispered before the 9am meeting. one coffee refill buys my "
+    "silence until tomorrow."
 )
 
 
+def validate(text: str) -> str:
+    """Hold the text to the gate: UTF-8, 1-160 characters, not blank."""
+    if not text.strip():
+        raise ValueError("text is blank")
+    if len(text) > 160:
+        raise ValueError(f"text is {len(text)} characters, over the 160 cap")
+    text.encode("utf-8")  # raises if it cannot be written as UTF-8
+    return text
+
+
 def main() -> None:
-    assert 1 <= len(TEXT) <= 160, f"text is {len(TEXT)} characters"
     out = Path(os.environ.get("ENTRY_OUTPUT", "/output/entry.txt"))
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(TEXT, encoding="utf-8")
+    # No trailing newline: every character of the budget is the joke's.
+    out.write_text(validate(TEXT), encoding="utf-8")
 
 
 if __name__ == "__main__":
